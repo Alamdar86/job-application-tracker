@@ -494,7 +494,6 @@ export default function Home() {
         </div>
       )}
 
-      <footer>Author: Alamdar Hussain · Next.js + PostgreSQL (Neon) · Hosted on Vercel</footer>
       {toast && <div className="toast">{toast}</div>}
     </>
   );
