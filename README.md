@@ -37,3 +37,7 @@ npm run dev
 ## Deploy
 
 Import this repository into Vercel, add `DATABASE_URL`, and deploy. Vercel detects Next.js automatically.
+
+## Author
+
+Alamdar Hussain
