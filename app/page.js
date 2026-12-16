@@ -322,20 +322,23 @@ export default function Home() {
     <>
       {preloader !== "done" && <Preloader leaving={preloader === "leaving"} />}
       <header className="hero">
-        <div>
-          <h1>Job Application Tracker</h1>
-          <div className="sub">Alamdar Hussain · Senior Full Stack Developer · Remote · Hybrid · Contract</div>
-          <div className="sub">{counts.applied || 0} submitted · {counts.interview || 0} interviews · {counts.to_apply || 0} ready to apply · {counts.shortlisted || 0} shortlisted · Response rate {responseRate}%</div>
+        <div className="hero-main">
+          <span className="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v2M3 13h18"/></svg></span>
+          <div className="hero-text">
+            <h1>Job Application Tracker</h1>
+            <div className="sub">Alamdar Hussain · Senior Full Stack Developer · Remote · Hybrid · Contract</div>
+            <div className="sub hero-summary">{counts.applied || 0} submitted · {counts.interview || 0} interviews · {counts.to_apply || 0} ready to apply · {counts.shortlisted || 0} shortlisted · Response rate {responseRate}%</div>
+          </div>
         </div>
-        <div className="row">
-          <button className="ghost" onClick={toggleTheme}>{theme === "dark" ? "☀ Light" : "🌙 Dark"}</button>
-          <button className="ghost" onClick={() => { setPalette(true); setPaletteQuery(""); setPaletteIndex(0); }}>⌘K Search</button>
-          <button className="ghost" onClick={exportCsv}>Export CSV</button>
-          <button onClick={() => { setEditingId(null); setForm(EMPTY); setShowForm(!showForm); setView("list"); }}>+ Add job</button>
+        <div className="hero-actions">
+          <button className="ghost" aria-label="Toggle theme" onClick={toggleTheme}>{theme === "dark" ? "☀" : "🌙"}<span className="btn-label"> {theme === "dark" ? "Light" : "Dark"}</span></button>
+          <button className="ghost" aria-label="Search commands" onClick={() => { setPalette(true); setPaletteQuery(""); setPaletteIndex(0); }}>⌘K<span className="btn-label"> Search</span></button>
+          <button className="ghost" aria-label="Export CSV" onClick={exportCsv}>⇩<span className="btn-label"> Export CSV</span></button>
+          <button className="add-job" onClick={() => { setEditingId(null); setForm(EMPTY); setShowForm(!showForm); setView("list"); }}>+ Add job</button>
         </div>
       </header>
 
-      <nav className="tabs">
+      <nav className="tabs" aria-label="Modules">
         {TABS.map(([v, l]) => (
           <button key={v} className={view === v ? "tab-active" : "ghost"} onClick={() => setView(v)}>{l}</button>
         ))}
@@ -361,7 +364,7 @@ export default function Home() {
 
       {["dashboard","list","kanban","calendar"].includes(view) && (
       <div className="controls">
-        <input placeholder="Search title, company, stack, tags…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} style={{ flex: 1, minWidth: 200 }} />
+        <input placeholder="Search title, company, stack, tags…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="search-input" />
         <select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }}>
           <option value="">All stages</option>{STAGES.map((s) => <option key={s} value={s}>{LABELS[s]}</option>)}
         </select>
