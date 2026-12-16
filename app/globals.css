@@ -15,3 +15,8 @@ main{max-width:1100px;margin:auto;padding:16px 20px 40px;display:grid;gap:12px}
 a{color:var(--accent)}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .form{display:grid;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
 label{font-size:13px;color:var(--muted);display:grid;gap:4px}.error{color:#fca5a5}
+
+.pagination{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;padding:8px 0}
+.pagination button{min-width:42px}
+.pagination button:disabled{opacity:.45;cursor:not-allowed}
+.page-active{background:var(--accent);color:#082f49}

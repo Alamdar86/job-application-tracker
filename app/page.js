@@ -14,6 +14,8 @@ export default function Home() {
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 10;
 
   async function load() {
     setLoading(true);
@@ -31,7 +33,11 @@ export default function Home() {
     return c;
   }, [apps]);
 
-  const rows = apps.filter((a) => (!filter || a.status === filter) && (!search || JSON.stringify(a).toLowerCase().includes(search.toLowerCase())));
+  const filtered = apps.filter((a) => (!filter || a.status === filter) && (!search || JSON.stringify(a).toLowerCase().includes(search.toLowerCase())));
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const rows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   async function save(e) {
     e.preventDefault();
@@ -70,8 +76,8 @@ export default function Home() {
         ))}
       </section>
       <div className="controls">
-        <input placeholder="Search title, company, stack…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
-        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+        <input placeholder="Search title, company, stack…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} style={{ flex: 1, minWidth: 200 }} />
+        <select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }}>
           <option value="">All stages</option>
           {Object.entries(LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
@@ -114,6 +120,16 @@ export default function Home() {
           </article>
         ))}
         {!loading && !rows.length && <p>No jobs match.</p>}
+        {filtered.length > PAGE_SIZE && (
+          <nav className="pagination" aria-label="Pagination">
+            <button className="ghost" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>← Prev</button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+              <button key={n} className={n === currentPage ? "page-active" : "ghost"} onClick={() => setPage(n)}>{n}</button>
+            ))}
+            <button className="ghost" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>Next →</button>
+            <span className="meta">Page {currentPage} of {totalPages} · {filtered.length} jobs</span>
+          </nav>
+        )}
       </main>
     </>
   );
