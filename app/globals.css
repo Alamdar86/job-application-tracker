@@ -1,0 +1,17 @@
+:root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--green:#34d399;--amber:#fbbf24;--border:#334155}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:28px 20px 10px;max-width:1100px;margin:auto}h1{margin:0 0 6px;font-size:28px}.sub{color:var(--muted)}
+.stats{display:flex;gap:12px;flex-wrap:wrap;max-width:1100px;margin:16px auto;padding:0 20px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 18px;min-width:130px}.stat b{font-size:26px;display:block}.stat span{color:var(--muted);font-size:13px}
+.controls{max-width:1100px;margin:auto;padding:6px 20px;display:flex;gap:10px;flex-wrap:wrap}
+input,select,textarea,button{font:inherit;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);padding:10px 12px}
+button{background:var(--accent);color:#082f49;border:none;font-weight:600;cursor:pointer}button.ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+main{max-width:1100px;margin:auto;padding:16px 20px 40px;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+.card h3{margin:0 0 4px;font-size:17px}.meta{color:var(--muted);font-size:14px;line-height:1.5}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-left:8px;vertical-align:middle}
+.applied{background:#064e3b;color:var(--green)}.to_apply{background:#451a03;color:var(--amber)}.shortlisted{background:#1e3a5f;color:var(--accent)}
+.interview{background:#3b0764;color:#c4b5fd}.offer{background:#052e16;color:#86efac}.rejected{background:#450a0a;color:#fca5a5}
+a{color:var(--accent)}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.form{display:grid;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+label{font-size:13px;color:var(--muted);display:grid;gap:4px}.error{color:#fca5a5}
