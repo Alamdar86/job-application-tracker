@@ -3,6 +3,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Interviews, Contacts, Documents, Tasks, Companies, Analytics, AiModule, Settings } from "./modules";
+import { Offers, Alerts, Referrals } from "./advanced";
+import { Skills, Timeline, Reports, Integrations } from "./advanced2";
+
+const TABS = [["dashboard","Dashboard"],["list","List"],["kanban","Kanban"],["calendar","Calendar"],["offers","Offers"],["alerts","Alerts"],["referrals","Referrals"],["skills","Skills"],["timeline","Timeline"],["interviews","Interviews"],["contacts","Contacts"],["documents","Documents"],["tasks","Tasks"],["companies","Companies"],["analytics","Analytics"],["reports","Reports"],["ai","AI"],["integrations","Integrations"],["settings","Settings"]];
 
 const LABELS = { shortlisted: "Shortlisted", to_apply: "To apply", applied: "Applied", interview: "Interview", offer: "Offer", rejected: "Rejected" };
 const STAGES = Object.keys(LABELS);
@@ -119,6 +123,10 @@ export default function Home() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkStage, setBulkStage] = useState("applied");
   const [preloader, setPreloader] = useState("show"); // show | leaving | done
+  const [palette, setPalette] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState("");
+  const [paletteIndex, setPaletteIndex] = useState(0);
+  const [showHelp, setShowHelp] = useState(false);
 
   function notify(msg) { setToast(msg); setTimeout(() => setToast(""), 3200); }
 
@@ -149,6 +157,35 @@ export default function Home() {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     fetch("/api/auth/status").then((r) => r.json()).then(setAuth).catch(() => {});
     load();
+    const params = new URLSearchParams(window.location.search);
+    const iu = params.get("importUrl");
+    if (iu) {
+      const guess = guessFromUrl(iu);
+      setEditingId(null); setForm({ ...EMPTY, url: iu, ...guess }); setShowForm(true); setView("list");
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, []);
+  useEffect(() => {
+    let pendingG = false;
+    function onKey(e) {
+      const tag = (e.target.tagName || "").toLowerCase();
+      const typing = ["input","textarea","select"].includes(tag) || e.target.isContentEditable;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette((v) => !v); setPaletteQuery(""); setPaletteIndex(0); return; }
+      if (e.key === "Escape") { setPalette(false); setShowHelp(false); setSelected(null); return; }
+      if (typing) return;
+      if (e.key === "?") { setShowHelp((v) => !v); return; }
+      if (e.key === "/") { e.preventDefault(); setView("list"); setTimeout(() => document.querySelector(".controls input")?.focus(), 50); return; }
+      if (e.key.toLowerCase() === "n") { setEditingId(null); setForm(EMPTY); setShowForm(true); setView("list"); return; }
+      if (pendingG) {
+        pendingG = false;
+        const map = { d:"dashboard", l:"list", k:"kanban", c:"calendar", o:"offers", a:"alerts", r:"referrals", s:"skills", t:"timeline", i:"interviews", e:"reports", g:"integrations" };
+        if (map[e.key.toLowerCase()]) setView(map[e.key.toLowerCase()]);
+        return;
+      }
+      if (e.key.toLowerCase() === "g") { pendingG = true; setTimeout(() => { pendingG = false; }, 900); }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
   function toggleTheme() {
     const next = theme === "dark" ? "light" : "dark";
@@ -292,13 +329,14 @@ export default function Home() {
         </div>
         <div className="row">
           <button className="ghost" onClick={toggleTheme}>{theme === "dark" ? "☀ Light" : "🌙 Dark"}</button>
+          <button className="ghost" onClick={() => { setPalette(true); setPaletteQuery(""); setPaletteIndex(0); }}>⌘K Search</button>
           <button className="ghost" onClick={exportCsv}>Export CSV</button>
           <button onClick={() => { setEditingId(null); setForm(EMPTY); setShowForm(!showForm); setView("list"); }}>+ Add job</button>
         </div>
       </header>
 
       <nav className="tabs">
-        {[["dashboard", "Dashboard"], ["list", "List"], ["kanban", "Kanban"], ["calendar", "Calendar"], ["interviews", "Interviews"], ["contacts", "Contacts"], ["documents", "Documents"], ["tasks", "Tasks"], ["companies", "Companies"], ["analytics", "Analytics"], ["ai", "AI"], ["settings", "Settings"]].map(([v, l]) => (
+        {TABS.map(([v, l]) => (
           <button key={v} className={view === v ? "tab-active" : "ghost"} onClick={() => setView(v)}>{l}</button>
         ))}
         <span className="import-box">
@@ -471,6 +509,13 @@ export default function Home() {
         {view === "companies" && <Companies apps={apps} notify={notify} />}
         {view === "analytics" && <Analytics apps={apps} notify={notify} />}
         {view === "ai" && <AiModule apps={apps} notify={notify} refreshApps={load} />}
+        {view === "offers" && <Offers apps={apps} notify={notify} />}
+        {view === "alerts" && <Alerts apps={apps} notify={notify} refreshApps={load} />}
+        {view === "referrals" && <Referrals apps={apps} notify={notify} />}
+        {view === "skills" && <Skills apps={apps} notify={notify} />}
+        {view === "timeline" && <Timeline apps={apps} notify={notify} />}
+        {view === "reports" && <Reports apps={apps} notify={notify} refreshApps={load} />}
+        {view === "integrations" && <Integrations apps={apps} notify={notify} />}
         {view === "settings" && <Settings notify={notify} />}
       </main>
 
@@ -503,6 +548,51 @@ export default function Home() {
             <h3>Activity timeline</h3>
             {activity.length ? activity.map((x) => <p className="meta" key={x.id}>{new Date(x.createdAt).toLocaleString()} — {x.action}: {x.detail}</p>) : <p className="meta">No activity recorded yet for this job.</p>}
           </aside>
+        </div>
+      )}
+
+      
+      {palette && (() => {
+        const q = paletteQuery.toLowerCase();
+        const actions = [
+          ...TABS.map(([v,l]) => ({ label: `Go to ${l}`, hint: "tab", run: () => setView(v) })),
+          { label: "Add new job", hint: "action · n", run: () => { setEditingId(null); setForm(EMPTY); setShowForm(true); setView("list"); } },
+          { label: "Export CSV", hint: "action", run: exportCsv },
+          { label: "Toggle light/dark", hint: "action", run: toggleTheme },
+          { label: "Keyboard shortcuts help", hint: "?", run: () => setShowHelp(true) },
+          ...apps.map((a) => ({ label: `${a.title} · ${a.company}`, hint: LABELS[a.status], run: () => openDetail(a) })),
+        ].filter((x) => !q || x.label.toLowerCase().includes(q)).slice(0, 12);
+        return (
+          <div className="palette-backdrop" onClick={() => setPalette(false)}>
+            <div className="palette" role="dialog" aria-label="Command palette" onClick={(e) => e.stopPropagation()}>
+              <input autoFocus placeholder="Search jobs, tabs, actions… (↑↓ Enter, Esc)" value={paletteQuery}
+                onChange={(e) => { setPaletteQuery(e.target.value); setPaletteIndex(0); }}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown") { e.preventDefault(); setPaletteIndex((i) => Math.min(actions.length - 1, i + 1)); }
+                  if (e.key === "ArrowUp") { e.preventDefault(); setPaletteIndex((i) => Math.max(0, i - 1)); }
+                  if (e.key === "Enter" && actions[paletteIndex]) { actions[paletteIndex].run(); setPalette(false); }
+                }} />
+              <div className="palette-list">
+                {actions.map((a, i) => (
+                  <button key={a.label + i} className={i === paletteIndex ? "palette-item active" : "palette-item"}
+                    onMouseEnter={() => setPaletteIndex(i)} onClick={() => { a.run(); setPalette(false); }}>
+                    <span>{a.label}</span><span className="meta">{a.hint}</span>
+                  </button>
+                ))}
+                {!actions.length && <p className="meta">No matches.</p>}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+      {showHelp && (
+        <div className="palette-backdrop" onClick={() => setShowHelp(false)}>
+          <div className="palette help" role="dialog" aria-label="Keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
+            <h3>Keyboard shortcuts</h3>
+            <p className="meta">Ctrl/⌘+K — command palette<br />? — this help · Esc — close<br />n — new job · / — focus search<br />
+            g then d/l/k/c/o/a/r/s/t/i/e — Dashboard/List/Kanban/Calendar/Offers/Alerts/Referrals/Skills/Timeline/Interviews/Reports</p>
+            <button onClick={() => setShowHelp(false)}>Close</button>
+          </div>
         </div>
       )}
 

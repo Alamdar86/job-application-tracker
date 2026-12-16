@@ -33,6 +33,21 @@ APIs: CRUD `/api/interviews`, `/api/contacts`, `/api/documents`, `/api/tasks`, `
 
 PWA: `public/manifest.json`, `public/icon.svg`, `public/sw.js` (shell cache, API never cached) — installable. Public portfolio at `/portfolio` (summary + counts only, no private notes/contacts).
 
+
+## Advanced modules (Pack 1 fully built)
+
+Tabs now also include **Offers** (comparison table, annualised total-comp calculator, best-offer highlight, salary-negotiation calculator + script generator), **Alerts** (Job Alerts inbox — approve to To apply/Applied without duplicates, reject), **Referrals** (thank-you tracking + message generator), **Skills** (skill-gap analysis vs Settings skills + learning plan CRUD), **Timeline** (applied/deadlines/interviews/tasks merged), **Reports** (weekly report JSON + printable view, backup export/import with additive-upsert default and confirmed replace mode, data-quality duplicates/missing fields + merge-delete), plus **Ctrl/⌘+K command palette**, keyboard shortcuts (`?` help, `n` new job, `/` search, `g`+key tab switching), and interview **scorecard** (self-score/confidence/questions-asked + averages in Interviews & Analytics).
+
+APIs: CRUD `/api/offers`, `/api/alerts`, `/api/referrals`, `/api/learning`; `GET /api/report`; `GET/POST /api/backup`.
+
+## Pack 2 integrations (honest scaffolds, no fake connections)
+
+**Integrations** tab with status cards from `GET /api/integrations/status` (env-presence booleans only, never values): Gmail (managed by Muse automation), Google Calendar (ICS export now, OAuth scaffold), LinkedIn/Indeed (URL import/bookmarklet/alerts), WhatsApp, email notifications, push (browser Notification API + service worker, working client-side), AI API (`POST /api/ai/generate` — real OpenAI call if `OPENAI_API_KEY` set, grounded template fallback otherwise), file upload (`POST /api/upload` — Vercel Blob if `BLOB_READ_WRITE_TOKEN` set, clear 501 setup message otherwise; Documents tab upload button), custom domain, Stripe, auth. Bookmarklet + `?importUrl=` prefill + `public/extension/` install page + `docs/extension.md`.
+
+## Pack 3 SaaS scaffold
+
+Landing page `/welcome` (SEO metadata, features, Free/Pro pricing placeholder — no checkout), admin/usage `GET /api/admin/stats` (counts across tables, auth-gated when `ADMIN_PASSWORD` set, shown in Settings), architecture in `docs/saas-roadmap.md`. Multi-user/teams/billing are documented, not faked.
+
 ## API (cron-compatible)
 
 `GET/POST/PATCH/DELETE /api/applications` with fields `title, company, source, status, location, salary, stack, url, appliedDate, nextStep, notes` (+ optional `priority, tags, workType, deadline, contactName, contactEmail`). Statuses: `shortlisted, to_apply, applied, interview, offer, rejected`. GET returns `{ applications: [...] }`; optional query params `search, status, source, priority, workType`.

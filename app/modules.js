@@ -1,6 +1,7 @@
 "use client";
 // Author: Alamdar Hussain
 import { useEffect, useState } from "react";
+import { AdminStats } from "./advanced2";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const fmtDate = (v) => (v ? new Date(v).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—");
@@ -86,7 +87,7 @@ const jobLabel = (apps, id) => { const a = apps.find((x) => x.id === id); return
 
 export function Interviews({ apps, notify }) {
   return <CrudSection title="Interviews" path="/api/interviews" collectionKey="interviews" notify={notify} apps={apps}
-    empty={{ applicationId: "", round: "", scheduledAt: "", interviewer: "", mode: "Video", location: "", feedback: "", outcome: "Pending", prepNotes: "" }}
+    empty={{ applicationId: "", round: "", scheduledAt: "", interviewer: "", mode: "Video", location: "", feedback: "", outcome: "Pending", prepNotes: "", selfScore: "", confidence: "", questionsAsked: "" }}
     fields={[
       { name: "applicationId", label: "Linked job", type: "job" },
       { name: "round", label: "Round", required: true },
@@ -97,11 +98,15 @@ export function Interviews({ apps, notify }) {
       { name: "outcome", label: "Outcome", type: "select", options: ["Pending", "Passed", "Rejected", "Offer", "No-show"] },
       { name: "feedback", label: "Feedback", type: "textarea" },
       { name: "prepNotes", label: "Prep notes", type: "textarea" },
+      { name: "selfScore", label: "Self score (1-10)", type: "number" },
+      { name: "confidence", label: "Confidence (1-10)", type: "number" },
+      { name: "questionsAsked", label: "Questions asked", type: "textarea" },
     ]}
+    extra={(items) => { const scored = items.filter(i=>i.selfScore); const conf = items.filter(i=>i.confidence); return (scored.length||conf.length) ? <p className="meta">Interview scorecard averages: self-score {scored.length?(scored.reduce((a,i)=>a+Number(i.selfScore),0)/scored.length).toFixed(1):"—"}/10 · confidence {conf.length?(conf.reduce((a,i)=>a+Number(i.confidence),0)/conf.length).toFixed(1):"—"}/10 across {items.length} interview(s).</p> : null; }}
     renderItem={(i) => (<>
       <b>{i.round}</b> {i.scheduledAt && new Date(i.scheduledAt) > new Date() && <span className="badge interview">Upcoming</span>}
       <div className="meta">{jobLabel(apps, i.applicationId)}<br />{fmtDate(i.scheduledAt)} · {i.mode} {i.location}<br />
-      {i.interviewer && <>With {i.interviewer}<br /></>}Outcome: {i.outcome}
+      {i.interviewer && <>With {i.interviewer}<br /></>}Outcome: {i.outcome}{(i.selfScore || i.confidence) && <><br />Scorecard: self {i.selfScore || '—'}/10 · confidence {i.confidence || '—'}/10</>}{i.questionsAsked && <><br />Questions asked: {i.questionsAsked}</>}
       {i.feedback && <><br />Feedback: {i.feedback}</>}{i.prepNotes && <><br />Prep: {i.prepNotes}</>}</div>
     </>)} />;
 }
@@ -129,6 +134,20 @@ export function Documents({ apps, notify }) {
       { name: "url", label: "URL (optional)" }, { name: "applicationId", label: "Linked job", type: "job" },
       { name: "notes", label: "Notes", type: "textarea" },
     ]}
+    extra={(items, reload) => (
+      <div className="panel reminders"><b>Upload file</b>
+        <p className="meta">Uses Vercel Blob if configured; otherwise you will see setup instructions and can add documents by URL below.</p>
+        <input type="file" onChange={async (e) => {
+          const file = e.target.files?.[0]; if (!file) return;
+          const fd = new FormData(); fd.append("file", file);
+          const r = await fetch("/api/upload", { method: "POST", body: fd });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) { notify(d.error || "Upload failed"); return; }
+          await fetch("/api/documents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: d.name || file.name, type: "Other", url: d.url, notes: "Uploaded via Vercel Blob" }) });
+          notify("File uploaded and saved to Documents"); reload();
+        }} />
+      </div>
+    )}
     renderItem={(d) => (<><b>{d.name}</b> <span className="badge match">{d.type}</span>
       <div className="meta">{jobLabel(apps, d.applicationId)}{d.notes && <><br />{d.notes}</>}
       {d.url ? <><br /><a href={d.url} target="_blank" rel="noreferrer">Open document</a></> : <><br />No URL yet — add a Drive/Docs link when ready.</>}</div></>)} />;
@@ -211,8 +230,16 @@ export function Analytics({ apps, notify }) {
       <section className="panel"><h3>Salary signals</h3>
         <p className="meta">{stats.salary?.listed ?? 0} roles list salary{stats.salary?.min ? ` · range seen ${stats.salary.min.toLocaleString()} – ${stats.salary.max.toLocaleString()} (mixed currencies/periods, indicative only)` : ""}</p></section>
       <section className="panel"><h3>By source</h3>{(stats.bySource || []).map((r) => bar(r.source, r.count, stats.total))}</section>
+      <ScorecardPanel />
     </div>
   );
+}
+function ScorecardPanel() {
+  const [items, setItems] = useState([]);
+  useEffect(() => { fetch("/api/interviews").then(r=>r.json()).then(d=>setItems(d.interviews||[])).catch(()=>{}); }, []);
+  const scored = items.filter(i=>i.selfScore), conf = items.filter(i=>i.confidence);
+  return <section className="panel"><h3>Interview scorecard</h3>
+    <p className="meta">{items.length} interview(s) logged · Avg self-score {scored.length?(scored.reduce((a,i)=>a+Number(i.selfScore),0)/scored.length).toFixed(1):"—"}/10 · Avg confidence {conf.length?(conf.reduce((a,i)=>a+Number(i.confidence),0)/conf.length).toFixed(1):"—"}/10<br/>Add scores in the Interviews tab after each round to track trends.</p></section>;
 }
 
 const SKILL_WORDS = ["React", "Next.js", "Node", "TypeScript", "Angular", "Vue", "Laravel", "PHP", "WordPress", "Shopify", "PostgreSQL", "MongoDB", "MySQL", "AWS", "SEO", "Django", "Firebase", "Supabase"];
@@ -290,6 +317,7 @@ export function Settings({ notify }) {
     if (r.ok) notify("Settings saved"); else notify("Save failed");
   }
   return (
+    <div className="module-stack">
     <section className="panel module"><h3>Settings / Profile — Alamdar Hussain</h3>
       <form className="form" onSubmit={save}>
         {fields.map(([k, label, type]) => (
@@ -297,7 +325,9 @@ export function Settings({ notify }) {
         ))}
         <button type="submit">Save settings</button>
       </form>
-      <p className="meta">Password protection: set ADMIN_PASSWORD + CRON_API_KEY in Vercel to enable login (see README). Public portfolio: <a href="/portfolio" target="_blank" rel="noreferrer">/portfolio</a></p>
+      <p className="meta">Password protection: set ADMIN_PASSWORD + CRON_API_KEY in Vercel to enable login (see README). Public portfolio: <a href="/portfolio" target="_blank" rel="noreferrer">/portfolio</a> · Landing: <a href="/welcome" target="_blank" rel="noreferrer">/welcome</a></p>
     </section>
+    <AdminStats notify={notify} />
+    </div>
   );
 }
