@@ -60,6 +60,39 @@ function guessFromUrl(url) {
 }
 const daysSince = (date) => (date ? Math.floor((Date.now() - new Date(date).getTime()) / 86400000) : null);
 
+
+function Preloader({ leaving }) {
+  return (
+    <div className={`preloader${leaving ? " preloader-leaving" : ""}`} role="status" aria-label="Loading Job Application Tracker" aria-hidden={leaving}>
+      <div className="preloader-glow" aria-hidden="true" />
+      <div className="preloader-inner">
+        <div className="orbit-stage" aria-hidden="true">
+          <span className="orbit-ring ring-1"><span className="orbit-dot dot-1" /></span>
+          <span className="orbit-ring ring-2"><span className="orbit-dot dot-2" /></span>
+          <span className="orbit-ring ring-3"><span className="orbit-dot dot-3" /></span>
+          <span className="orbit-core">
+            <svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="preloader-grad" x1="0" y1="0" x2="64" y2="64">
+                  <stop offset="0%" stopColor="#38bdf8" /><stop offset="55%" stopColor="#818cf8" /><stop offset="100%" stopColor="#e879f9" />
+                </linearGradient>
+              </defs>
+              <rect x="8" y="20" width="48" height="34" rx="8" stroke="url(#preloader-grad)" strokeWidth="4" />
+              <path d="M22 20v-4a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v4" stroke="url(#preloader-grad)" strokeWidth="4" strokeLinecap="round" />
+              <path d="M8 34h48" stroke="url(#preloader-grad)" strokeWidth="4" />
+              <circle cx="32" cy="37" r="5" fill="url(#preloader-grad)" />
+            </svg>
+          </span>
+        </div>
+        <div className="preloader-wordmark">Job Application <span>Tracker</span></div>
+        <div className="preloader-author">Alamdar Hussain</div>
+        <div className="preloader-bar" aria-hidden="true"><span /></div>
+        <div className="preloader-status">Loading your pipeline…</div>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const [apps, setApps] = useState([]);
   const [view, setView] = useState("dashboard");
@@ -84,6 +117,7 @@ export default function Home() {
   const [password, setPassword] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkStage, setBulkStage] = useState("applied");
+  const [preloader, setPreloader] = useState("show"); // show | leaving | done
 
   function notify(msg) { setToast(msg); setTimeout(() => setToast(""), 3200); }
 
@@ -94,6 +128,20 @@ export default function Home() {
     else { setApps(data.applications || []); setError(""); }
     setLoading(false);
   }
+  useEffect(() => {
+    const failsafe = setTimeout(() => setPreloader((s) => (s === "show" ? "leaving" : s)), 2500);
+    return () => clearTimeout(failsafe);
+  }, []);
+  useEffect(() => {
+    if (loading) return;
+    const minWait = setTimeout(() => setPreloader((s) => (s === "show" ? "leaving" : s)), 900);
+    return () => clearTimeout(minWait);
+  }, [loading]);
+  useEffect(() => {
+    if (preloader !== "leaving") return;
+    const done = setTimeout(() => setPreloader("done"), 650);
+    return () => clearTimeout(done);
+  }, [preloader]);
   useEffect(() => {
     const saved = localStorage.getItem("tracker-theme") || "dark";
     setTheme(saved); document.documentElement.dataset.theme = saved;
@@ -208,6 +256,8 @@ export default function Home() {
 
   if (auth.authRequired && !auth.loggedIn) {
     return (
+      <>
+      {preloader !== "done" && <Preloader leaving={preloader === "leaving"} />}
       <main className="login-wrap">
         <form className="form login" onSubmit={login}>
           <h1>Job Application Tracker</h1>
@@ -217,6 +267,7 @@ export default function Home() {
           <button type="submit">Login</button>
         </form>
       </main>
+      </>
     );
   }
 
@@ -230,6 +281,7 @@ export default function Home() {
 
   return (
     <>
+      {preloader !== "done" && <Preloader leaving={preloader === "leaving"} />}
       <header className="hero">
         <div>
           <h1>Job Application Tracker</h1>
