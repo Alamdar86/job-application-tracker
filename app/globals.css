@@ -86,3 +86,17 @@ html[data-theme="light"] .orbit-core{background:rgba(255,255,255,.65);border-col
 @keyframes preloader-progress{0%{transform:translateX(-110%)}55%{transform:translateX(95%)}100%{transform:translateX(240%)}}
 @media(max-width:520px){.orbit-stage{width:158px;height:158px}.orbit-core{width:82px;height:82px;border-radius:24px}}
 @media(prefers-reduced-motion:reduce){.preloader,.preloader *{animation:none!important;transition:opacity .2s ease!important}}
+
+/* Modules — Author: Alamdar Hussain */
+.tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;padding-bottom:6px}
+.tabs button{white-space:nowrap}
+.import-box{display:flex;gap:8px;flex:1;min-width:260px}
+.module{margin-bottom:14px}
+.module-list{display:grid;gap:10px;margin-top:12px}
+.row.between{justify-content:space-between;align-items:center}
+.module-stack{display:grid;gap:14px}
+.module textarea{width:100%}
+.module h4{margin:16px 0 6px}
+.task-title{display:inline-flex;gap:8px;align-items:center;font-size:15px;color:var(--text)}
+.bar-track.big{height:16px}
+.button-link{display:inline-block;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);text-decoration:none;font-weight:600}

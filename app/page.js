@@ -2,6 +2,7 @@
 // Author: Alamdar Hussain
 
 import { useEffect, useMemo, useState } from "react";
+import { Interviews, Contacts, Documents, Tasks, Companies, Analytics, AiModule, Settings } from "./modules";
 
 const LABELS = { shortlisted: "Shortlisted", to_apply: "To apply", applied: "Applied", interview: "Interview", offer: "Offer", rejected: "Rejected" };
 const STAGES = Object.keys(LABELS);
@@ -145,6 +146,7 @@ export default function Home() {
   useEffect(() => {
     const saved = localStorage.getItem("tracker-theme") || "dark";
     setTheme(saved); document.documentElement.dataset.theme = saved;
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     fetch("/api/auth/status").then((r) => r.json()).then(setAuth).catch(() => {});
     load();
   }, []);
@@ -296,7 +298,7 @@ export default function Home() {
       </header>
 
       <nav className="tabs">
-        {[["dashboard", "Dashboard"], ["list", "List"], ["kanban", "Kanban"], ["calendar", "Calendar"]].map(([v, l]) => (
+        {[["dashboard", "Dashboard"], ["list", "List"], ["kanban", "Kanban"], ["calendar", "Calendar"], ["interviews", "Interviews"], ["contacts", "Contacts"], ["documents", "Documents"], ["tasks", "Tasks"], ["companies", "Companies"], ["analytics", "Analytics"], ["ai", "AI"], ["settings", "Settings"]].map(([v, l]) => (
           <button key={v} className={view === v ? "tab-active" : "ghost"} onClick={() => setView(v)}>{l}</button>
         ))}
         <span className="import-box">
@@ -319,6 +321,7 @@ export default function Home() {
         </section>
       )}
 
+      {["dashboard","list","kanban","calendar"].includes(view) && (
       <div className="controls">
         <input placeholder="Search title, company, stack, tags…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} style={{ flex: 1, minWidth: 200 }} />
         <select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(1); }}>
@@ -338,6 +341,7 @@ export default function Home() {
           <option value="priority">Sort: priority</option><option value="match">Sort: match score</option>
         </select>
       </div>
+      )}
 
       <main>
         {error && <p className="error">{error}</p>}
@@ -460,6 +464,14 @@ export default function Home() {
             )}
           </>
         )}
+        {view === "interviews" && <Interviews apps={apps} notify={notify} />}
+        {view === "contacts" && <Contacts apps={apps} notify={notify} />}
+        {view === "documents" && <Documents apps={apps} notify={notify} />}
+        {view === "tasks" && <Tasks apps={apps} notify={notify} />}
+        {view === "companies" && <Companies apps={apps} notify={notify} />}
+        {view === "analytics" && <Analytics apps={apps} notify={notify} />}
+        {view === "ai" && <AiModule apps={apps} notify={notify} refreshApps={load} />}
+        {view === "settings" && <Settings notify={notify} />}
       </main>
 
       {selected && (

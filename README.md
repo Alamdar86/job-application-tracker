@@ -24,6 +24,15 @@ Live: https://job-application-tracker-umber-gamma.vercel.app/
 - Backend: activity log, `/api/stats`, validation, duplicate detection (409 with existing id), server-side search/filter params
 - Opt-in auth (see below)
 
+
+## Modules (all added 17 Dec 2026)
+
+Tabs: Dashboard · List · Kanban · Calendar · **Interviews** · **Contacts/Recruiters** · **Documents** (URL-based, seeded CV + cover letter records) · **Tasks/Reminders** (overdue/today, one-click follow-up tasks from stale applications) · **Companies** (pipeline grouped by company + company notes) · **Analytics** (weekly goal progress, conversion, work type, top stacks, salary signals) · **AI** (resume tailoring checklist, mock interview Q&A, follow-up email, next-step/rejection analysis — template-based on Alamdar's real background; Gmail reply logging; calendar .ics export) · **Settings/Profile** (weekly goal, skills, salary "can discuss", notice "available immediately", Dubai).
+
+APIs: CRUD `/api/interviews`, `/api/contacts`, `/api/documents`, `/api/tasks`, `/api/companies`; `GET/PUT /api/settings`; `GET /api/integrations/status` (Gmail is managed by Muse automation outside the app — no fake in-app Gmail connection); `GET /api/calendar.ics`; extended `GET /api/stats`.
+
+PWA: `public/manifest.json`, `public/icon.svg`, `public/sw.js` (shell cache, API never cached) — installable. Public portfolio at `/portfolio` (summary + counts only, no private notes/contacts).
+
 ## API (cron-compatible)
 
 `GET/POST/PATCH/DELETE /api/applications` with fields `title, company, source, status, location, salary, stack, url, appliedDate, nextStep, notes` (+ optional `priority, tags, workType, deadline, contactName, contactEmail`). Statuses: `shortlisted, to_apply, applied, interview, offer, rejected`. GET returns `{ applications: [...] }`; optional query params `search, status, source, priority, workType`.
