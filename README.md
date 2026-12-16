@@ -1,31 +1,43 @@
-# Job Application Tracker
+# Job Application Tracker — Premium
 
-A full-stack job application tracker for Alamdar Hussain, Senior Full Stack Developer, covering remote, hybrid, and contract roles.
+Author: **Alamdar Hussain**
+
+A premium full-stack job application tracker for Alamdar Hussain, Senior Full Stack Developer, covering remote, hybrid, and contract roles. Integrated with automated daily job applying.
+
+Live: https://job-application-tracker-umber-gamma.vercel.app/
 
 ## Stack
 
 - **Next.js** (App Router) — UI and API routes
-- **PostgreSQL** — database, accessed with `pg`
-- **Vercel** — hosting
-- **GitHub** — source code
+- **PostgreSQL** (Neon) — accessed with `pg`, additive migrations, auto-seed
+- **Vercel** — hosting · **GitHub** — source
 
-## Features
+## Premium features (Tier 1 + Tier 2)
 
-- Pipeline stages: Shortlisted → To apply → Applied → Interview → Offer / Rejected
-- Search and filter by stage
-- Add, edit, and remove jobs through `/api/applications`
-- Applied dates, next steps, salary, stack, and listing links
-- Database table is created automatically and seeded with 22 tracked roles, including 7 applications submitted on 16 Dec 2026, on first run
+- Views: **Dashboard** (KPIs, pipeline funnel, by-source and applied-per-day charts, response rate, top matches), **List** (pagination 10/page, bulk stage change), **Kanban** (drag & drop between stages), **Calendar** (applied dates, deadlines, follow-ups)
+- Premium design: gradient hero, light/dark toggle (persisted), toasts, skeleton loaders, responsive/mobile
+- Advanced filters: search, stage, source, work type, priority; sort by date/company/priority/match score
+- Job fields: priority, tags, work type, deadline, contact name/email, salary, stack, next step, notes
+- Job detail drawer: match score vs Alamdar's skills, tailored cover-letter generator (copy), interview-prep generator, activity timeline
+- Follow-up reminders: applied >7 days with no interview, upcoming deadlines
+- Import by pasting a LinkedIn/Indeed job URL; export CSV
+- Backend: activity log, `/api/stats`, validation, duplicate detection (409 with existing id), server-side search/filter params
+- Opt-in auth (see below)
+
+## API (cron-compatible)
+
+`GET/POST/PATCH/DELETE /api/applications` with fields `title, company, source, status, location, salary, stack, url, appliedDate, nextStep, notes` (+ optional `priority, tags, workType, deadline, contactName, contactEmail`). Statuses: `shortlisted, to_apply, applied, interview, offer, rejected`. GET returns `{ applications: [...] }`; optional query params `search, status, source, priority, workType`.
+Also: `GET /api/stats`, `GET /api/activity?applicationId=`, `POST /api/auth/login`, `GET /api/auth/status`.
 
 ## Environment variables
 
-Set this in Vercel (Project → Settings → Environment Variables) and locally in `.env.local`:
-
 ```bash
 DATABASE_URL=postgresql://user:password@host:5432/database?sslmode=require
+ADMIN_PASSWORD=   # optional — set in Vercel to enable password protection
+CRON_API_KEY=     # optional — required for cron mutations when ADMIN_PASSWORD is set (x-api-key header)
 ```
 
-Any PostgreSQL provider works, for example Neon, Supabase, or Vercel Postgres.
+Auth is **opt-in**: with no `ADMIN_PASSWORD`, the app and API are open exactly as before, so automated applying keeps working. Once `ADMIN_PASSWORD` is set in Vercel, the UI shows a login screen and mutations require the login cookie or `x-api-key: <CRON_API_KEY>` — update the applying automation to send that header at the same time.
 
 ## Run locally
 
@@ -36,7 +48,7 @@ npm run dev
 
 ## Deploy
 
-Import this repository into Vercel, add `DATABASE_URL`, and deploy. Vercel detects Next.js automatically.
+Import this repository into Vercel, add `DATABASE_URL` (Neon Postgres), and deploy. Vercel detects Next.js automatically; pushes to `main` auto-deploy.
 
 ## Author
 
